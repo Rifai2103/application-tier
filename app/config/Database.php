@@ -1,41 +1,25 @@
 <?php
 class Database {
-    private $host;
-    private $db_name;
-    private $username;
-    private $password;
-    private $charset;
-    public $conn;
-
-    public function __construct() {
-        $this->host = Config::$DB_HOST;
-        $this->db_name = Config::$DB_NAME;
-        $this->username = Config::$DB_USER;
-        $this->password = Config::$DB_PASS;
-        $this->charset = Config::$DB_CHARSET;
-    }
-
-    public function getConnection() {
-        $this->conn = null;
-        
+    public static function connect() {
         try {
-            $dsn = "mysql:host={$this->host};dbname={$this->db_name};charset={$this->charset}";
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false
-            ];
-            
-            $this->conn = new PDO($dsn, $this->username, $this->password, $options);
-            
-        } catch(PDOException $e) {
+            return new PDO(
+                "mysql:host=" . Config::$DB_HOST .
+                ";dbname=" . Config::$DB_NAME .
+                ";charset=" . Config::$DB_CHARSET,
+                Config::$DB_USER,
+                Config::$DB_PASS,
+                [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                ]
+            );
+        } catch (PDOException $e) {
+            http_response_code(500);
             echo json_encode([
-                "success" => false, 
-                "message" => "Database connection failed: " . $e->getMessage()
+                "success" => false,
+                "message" => "DB Error: " . $e->getMessage()
             ]);
-            exit();
+            exit;
         }
-        
-        return $this->conn;
     }
 }
